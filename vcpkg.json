@@ -1,0 +1,7 @@
+{
+  "name": "Low-Latency-Order-Book-System",
+  "version": "0.1.0",
+  "dependencies": [
+    "curl"
+  ]
+}
