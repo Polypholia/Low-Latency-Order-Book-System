@@ -6,10 +6,10 @@
 
 struct Order *askLoop(char *askStr, char *bidStr);
 struct Order *bidLoop(char *bidStr);
-struct Order *findTime(char *timeStr);
+struct Order findTime(char *timeStr);
 
 struct Order {
-    unsigned long long unixTime;
+    unsigned long long unixTime[UNITS];
     float askPrice;
     float askQuantity;
     int orderCount;
@@ -28,10 +28,13 @@ int main(void){
     //i iterator for testing. 
     int i = 0;
     //////
-    //Depending on the number of entires of time 
     while(fgets(arr, MAX_SIZE, filePtr) && i < 3){
-        struct Order order;
+        struct Order mainOrder;
         int length = strlen(arr);
+        /////////////////////////Find time
+        char *timeStr = strstr(arr,"\"ts\":");
+        mainOrder = findTime(timeStr);
+
         /////////////////////FINDS BIDS/ASKS NUMBERS///////////////////////////////////
         //Returns pointer to first character. 
         char *askStr = strstr(arr, "\"asks\":[[");
@@ -52,40 +55,6 @@ int main(void){
         /////////////
         i++;
         ////////////
-
-        /////////////////////FINDS TIME///////////////////////////////////
-         //
-        char *timeStr = strstr(arr,"\"ts\":");
-        ////// findTime not called yet
-        order.unixTime = 67;
-         printf("The time before %lu", order.unixTime);
-        if(timeStr != NULL){
-            timeStr += 5;
-            printf("%c IS THE CHAR", *timeStr);
-        }
-        //We must include " as the printf("%c IS THE CHAR", *timeStr) is where timeStr starts. 
-        if(sscanf(timeStr, " \"%lu\"", &order.unixTime) == 1){
-            printf("The time is %lu\n", order.unixTime);
-        }
-        //First 10 digits are seconds and larger. 
-        //11th digit 0.1 /s
-        //12th digit 0.01/s
-        //12th digit 0.001/s -> 1 millisecond
-
-        unsigned long long time = order.unixTime;
-
-        time = time % (24 * 60 * 60);
-        //Leaves the remainder of the seconds this year
-        unsigned long long milliseconds = time % 1000;
-        time /= 1000;
-        unsigned long long seconds = time % 60;
-        time /= 60;
-        unsigned long long minutes = time % 60;
-        time /= 60;
-        unsigned long long hours = time % 24;
-        time /= 24;
-        unsigned long long days = time;
-
     }
     
     fclose(filePtr);
@@ -141,26 +110,34 @@ struct Order *bidLoop(char *bidStr){
     return NULL;
 }
 
-struct Order *findTime(char *timeStr){
-        struct Order order;
-         if(timeStr != NULL){
-            timeStr += 5;
-        }
-        unsigned long long timeArr[UNITS];
-        ///Change  unixTime to an array. 
-        if(sscanf(timeStr, " \"%lu\"", &order.unixTime) == 1){
-            // printf("The time is %lu\n", order.unixTime);
-            unsigned long long time = order.unixTime;
-            time = time % (24 * 60 * 60);
-            unsigned long long milliseconds = time % 1000;
-            time /= 1000;
-            unsigned long long seconds = time % 60;
-            time /= 60;
-            unsigned long long minutes = time % 60;
-            time /= 60;
-            unsigned long long hours = time % 24;
-            time /= 24;
-            unsigned long long days = time;
-        }
-    
+struct Order findTime(char *timeStr){
+    struct Order order;
+        if(timeStr != NULL){
+        timeStr += 5;
+    }
+    unsigned long long timeArr[UNITS];
+    unsigned long long input;
+    ///Change  unixTime to an array. 
+    if(sscanf(timeStr, " \"%lu\"", &input) == 1){
+        // printf("The time is %lu\n", order.unixTime);
+        unsigned long long time = input;
+        time = time % (24 * 60 * 60);
+        unsigned long long milliseconds = time % 1000;
+        timeArr[0] = milliseconds;
+        time /= 1000;
+        unsigned long long seconds = time % 60;
+        timeArr[1] = seconds;
+        time /= 60;
+        unsigned long long minutes = time % 60;
+        timeArr[2] = minutes;
+        time /= 60;
+        unsigned long long hours = time % 24;
+        timeArr[3] = hours;
+        time /= 24;
+        unsigned long long days = time;
+        timeArr[4] = days;
+    }
+    // memcpy(order.unixTime, timeArr, sizeof(timeArr));
+    return order;
+
 }
