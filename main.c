@@ -59,9 +59,9 @@ int main(void){
         mainOrder.askQuantity = askOrder.askQuantity;
         mainOrder.askOrderCount = askOrder.askOrderCount;
         mainOrder.bidPrice = bidOrder.bidPrice;
-        mainOrder.bidPrice = bidOrder.bidQuantity;
-        mainOrder.bidPrice = bidOrder.askOrderCount;
-        
+        mainOrder.bidQuantity = bidOrder.bidQuantity;
+        mainOrder.bidOrderCount = bidOrder.askOrderCount;
+
         // printf("The point is %p\n", mainOrder.bidPrice);
         /////////////
         i++;
