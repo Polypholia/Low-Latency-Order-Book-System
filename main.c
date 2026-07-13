@@ -31,7 +31,7 @@ int main(void){
     //i iterator for testing. 
     int i = 0;
     //////
-    while(fgets(arr, MAX_SIZE, filePtr) && i < 1){
+    while(fgets(arr, MAX_SIZE, filePtr) && i < 2){
         struct Order mainOrder;
         int length = strlen(arr);
         /////////////////////////Find time
@@ -61,7 +61,6 @@ int main(void){
         mainOrder.bidPrice = bidOrder.bidPrice;
         mainOrder.bidQuantity = bidOrder.bidQuantity;
         mainOrder.bidOrderCount = bidOrder.askOrderCount;
-
         // printf("The point is %p\n", mainOrder.bidPrice);
         /////////////
         i++;
@@ -85,8 +84,8 @@ struct Order askLoop(char *askStr, char *bidStr){
 
             //askStr MUST START from [
             if(sscanf(askStr, " [\"%lf\",\"%lf\",\"%d\"]", &order.askPrice[j], &order.askQuantity[j], &order.askOrderCount[j]) == 3 ){
-                printf("The ask price is %lf\n", order.askPrice[j]);
-                printf("The ask quantity is %lf\n", order.askQuantity[j]);
+                // printf("The ask price is %lf\n", order.askPrice[j]);
+                // printf("The ask quantity is %lf\n", order.askQuantity[j]);
             } else {
                 break;
             }
@@ -116,8 +115,8 @@ struct Order bidLoop(char *bidStr){
         bidStr != NULL
     ){
         if(sscanf(bidStr, " [\"%lf\",\"%lf\",\"%d\"]", &order.bidPrice[j], &order.bidQuantity[j], &order.bidOrderCount[j]) == 3 ){
-            printf("The bid price is %lf\n", order.bidPrice[j]);
-            printf("The bid quantity is %lf\n", order.bidQuantity[j]);
+            // printf("The bid price is %lf\n", order.bidPrice[j]);
+            // printf("The bid quantity is %lf\n", order.bidQuantity[j]);
         } else {
             break;
         }
@@ -144,22 +143,25 @@ struct Order findTime(char *timeStr){
     if(sscanf(timeStr, " \"%llu\"", &input) == 1){
         // printf("The time is %lu\n", order.unixTime);
         unsigned long long time = input;
-        time = time % (24 * 60 * 60);
-        unsigned long long milliseconds = time % 1000;
-        order.unixTime[0] = milliseconds;
+    
+        time = time % (31557600000); //No. of milliseconds in a year
+        printf("The actual time is %llu\n", time);
+        //milli
+        order.unixTime[0] = time % 1000;
         time /= 1000;
-        unsigned long long seconds = time % 60;
-        order.unixTime[1] = seconds;
+        //seconds
+        order.unixTime[1] = time % 60;
         time /= 60;
-        unsigned long long minutes = time % 60;
-        order.unixTime[2] = minutes;
+        //min
+        order.unixTime[2] = time % 60;
         time /= 60;
-        unsigned long long hours = time % 24;
-        order.unixTime[3] = hours;
+        //hr
+        order.unixTime[3] = time % 24;
         time /= 24;
-        unsigned long long days = time;
-        order.unixTime[4] = days;
+        //day
+        order.unixTime[4] = time;
     }
+    printf("The proper time is %llu", order.unixTime[2]);
     // memcpy(order.unixTime, timeArr, sizeof(timeArr));
     return order;
 
